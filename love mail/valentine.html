@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #fdebed;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Georgia, serif;
+    color: #7a0019;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 52px;
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+    animation: fadeIn 1.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  img {
+    max-width: 280px;
+    margin-bottom: 40px;
+    border-radius: 10px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+  }
+
+  button {
+    font-size: 20px;
+    padding: 15px 40px;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.35s ease;
+  }
+
+  #yesBtn {
+    background: #7a0019;
+    color: white;
+    font-size: 22px;
+  }
+
+  #noBtn {
+    background: #999;
+    color: white;
+  }
+</style>
+</head>
+
+<body>
+<script>
+  if (localStorage.getItem("love_access") !== "granted") {
+    window.location.href = "index.html";
+  }
+</script>
+
+<h1>Wanna be my Valentine? 💕</h1>
+
+<img src="valentine.gif" alt="Valentine GIF">
+
+<div class="buttons">
+  <button id="yesBtn" onclick="yesClicked()">YES 💖</button>
+  <button id="noBtn" onclick="noClicked()">NO 😐</button>
+</div>
+
+<!-- YAY SOUND -->
+<audio id="yaySound">
+  <source src="yay.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  let yesSize = 1;
+  let noSize = 1;
+
+  function noClicked() {
+    yesSize += 0.25;
+    noSize -= 0.2;
+
+    document.getElementById("yesBtn").style.transform =
+      `scale(${yesSize})`;
+
+    if (noSize <= 0.3) {
+      document.getElementById("noBtn").style.display = "none";
+    } else {
+      document.getElementById("noBtn").style.transform =
+        `scale(${noSize})`;
+    }
+  }
+
+  function yesClicked() {
+    const yay = document.getElementById("yaySound");
+    yay.currentTime = 0;
+    yay.play();
+
+    document.body.innerHTML = `
+      <h1 style="font-size:60px;">YAY 💘💘💘</h1>
+      <p style="font-size:24px; font-style: italic; margin-top:20px;">
+        I knew you would say yes.
+      </p>
+    `;
+  }
+  
+</script>
+
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Mail</title>
+
+<style>
+  /* FADE IN/OUT */
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #fdebed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  body.visible {
+    opacity: 1;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 58px;
+    color: #7a0019;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    margin-bottom: 40px;
+    color: #5a3a3a;
+  }
+
+  .envelope {
+    width: 360px;
+    height: 230px;
+    background: #b3001b;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+  }
+
+  .flap {
+    position: absolute;
+    top: 0;
+    border-left: 180px solid transparent;
+    border-right: 180px solid transparent;
+    border-top: 115px solid #8c0015;
+    transition: transform 1s;
+    transform-origin: top;
+  }
+
+  .letter {
+    position: absolute;
+    bottom: 10px;
+    left: 20px;
+    width: 320px;
+    height: 0;
+    background: white;
+    overflow: hidden;
+    padding: 0 30px;
+    transition: height 1s ease;
+    box-shadow: 0 15px 30px rgba(0,0,0,.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .letter p {
+    margin-top: 30px;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #222;
+  }
+
+  .next-btn {
+    margin: 20px auto 25px;
+    padding: 14px 36px;
+    background: #7a0019;
+    border: none;
+    color: white;
+    font-size: 16px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .open .flap {
+    transform: rotateX(180deg);
+  }
+
+  .open .letter {
+    height: 460px;
+  }
+</style>
+</head>
+
+<body>
+
+<audio id="background-music" src="Congratulations.mp3" loop></audio>
+
+<div class="container">
+  <h1>Love Mail</h1>
+  <p class="subtitle">Click the envelope to open</p>
+
+  <div class="envelope" onclick="openEnvelope(this)">
+    <div class="flap"></div>
+
+    <div class="letter">
+      <p>
+        My love,<br><br>
+
+        This letter is not just words.<br>
+        It’s a place where our memories live,<br>
+        where distance disappears,<br>
+        and where my heart feels at home.<br><br>
+
+        No matter where we are,<br>
+        I choose you — always.<br><br>
+
+        Forever yours ❤️
+      </p>
+
+      <button class="next-btn" onclick="navigateWithFade('menu.html'); event.stopPropagation();">
+        NEXT →
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SECRET_CODE = "3107SB"; 
+
+  // VERIFICA ACESSO
+  if (!localStorage.getItem("love_access")) {
+    const input = prompt("This page is for someone special 💖\nEnter the secret code:");
+    if (input === SECRET_CODE) {
+      localStorage.setItem("love_access", "granted");
+    } else {
+      document.body.innerHTML = "<h1 style='text-align:center;'>This love is not for you 💔</h1>";
+      throw new Error("Access denied");
+    }
+  }
+
+  // FADE IN BODY
+  document.addEventListener("DOMContentLoaded", () => {
+    document.body.classList.add("visible");
+  });
+
+  function openEnvelope(el) {
+    el.classList.add("open");
+  }
+
+  function navigateWithFade(url) {
+    document.body.classList.remove("visible");
+    setTimeout(() => {
+      window.location.href = url;
+    }, 600);
+  }
+
+  const music = document.getElementById("background-music");
+
+  function startMusic() {
+    music.play().catch(() => {});
+    document.removeEventListener("click", startMusic);
+  }
+
+  document.addEventListener("click", startMusic);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+body {
+  margin: 0;
+  height: 100vh;
+  background: #f2186f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Times New Roman", serif;
+  overflow: hidden;
+}
+
+.letter {
+  background: #fdf1e6;
+  width: 760px;
+  height: 380px;
+  display: flex;
+  padding: 30px;
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+}
+
+/* TEXT */
+.text {
+  width: 50%;
+  font-size: 18px;
+  color: #333;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.love {
+  margin-top: 10px;
+}
+
+.timer {
+  margin-top: 30px;
+  font-size: 14px;
+  color: #555;
+}
+
+/* TREE */
+.tree {
+  width: 50%;
+  position: relative;
+}
+
+/* TRUNK */
+.trunk {
+  width: 28px;
+  height: 0;
+  background: #8b5a2b;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  transition: height 2s ease;
+}
+
+.trunk.grow {
+  height: 120px;
+}
+
+/* LEAVES (SQUARE BLOCK) */
+.leaves {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 220px;
+  transition: opacity 2s ease;
+}
+
+/* STATES */
+.hidden {
+  opacity: 0;
+}
+
+.show {
+  opacity: 1;
+}
+
+/* HEART LEAF */
+.leaf {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: red;
+  transform: rotate(45deg);
+}
+
+.leaf::before,
+.leaf::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.leaf::before {
+  top: -7px;
+}
+
+.leaf::after {
+  left: -7px;
+}
+
+/* FALLING */
+.falling {
+  position: fixed;
+  top: -20px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(600px) rotate(360deg);
+    opacity: 0;
+  }
+}

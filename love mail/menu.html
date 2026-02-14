@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Our Story</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: url("background.jpg") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+
+    /* fade in */
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  body.loaded {
+    opacity: 1;
+  }
+
+  body.fade-out {
+    opacity: 0;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 192, 203, 0.4);
+    z-index: -1;
+  }
+
+  .menu {
+    background: rgba(255,255,255,0.95);
+    padding: 40px;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  h2 {
+    margin-bottom: 30px;
+    color: #7a0019;
+  }
+
+  a {
+    display: block;
+    margin: 15px 0;
+    padding: 14px;
+    background: #7a0019;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  a:hover {
+    transform: scale(1.03);
+    opacity: 0.9;
+  }
+
+  /* botão de voltar */
+  .back-button {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    padding: 12px 18px;
+    background: #7a0019;
+    color: white;
+    text-decoration: none;
+    letter-spacing: 2px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+
+<body>
+<script>
+  if (localStorage.getItem("love_access") !== "granted") {
+    window.location.href = "index.html";
+  }
+</script>
+
+<a class="back-button" href="index.html">← Back</a>
+
+<div class="menu">
+  <h2>Choose a chapter</h2>
+  <a href="photos.html">📸 Photos</a>
+  <a href="videos.html">🎥 Videos</a>
+  <a href="gifts.html">🎁 Gifts</a>
+</div>
+
+<script>
+  // fade in 
+  window.addEventListener("load", () => {
+    document.body.classList.add("loaded");
+  });
+
+  // fade out
+  document.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      const href = this.href;
+
+      document.body.classList.add("fade-out");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 600);
+    });
+  });
+  
+</script>
+
+</body>
+</html>

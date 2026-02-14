@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gift Quiz</title>
+
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #fdebed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Georgia, serif;
+    color: #7a0019;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  body.loaded {
+    opacity: 1;
+  }
+
+  h1 {
+    margin-top: 60px;
+    font-size: 52px;
+    letter-spacing: 4px;
+    animation: fadeDown 1s ease forwards;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-box {
+    margin: 40px auto;
+    max-width: 720px;
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+
+  .question {
+    font-size: 22px;
+    margin-bottom: 25px;
+  }
+
+  .answers button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    background: #7a0019;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .answers button:hover {
+    opacity: 0.9;
+  }
+
+  .gift-reveal {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .gift-reveal img {
+    max-width: 220px;
+    margin: 15px auto;
+    display: block;
+  }
+
+  .gift-reveal p {
+    font-style: italic;
+    color: #444;
+  }
+
+  .back-btn {
+    margin: 40px auto;
+    padding: 10px 28px;
+    background: #7a0019;
+    color: white;
+    border: none;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 6px;
+    display: none; /* 👈 escondido até o fim */
+  }
+
+  /* FAIL SCREEN */
+  .fail-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    color: red;
+    font-size: 90px;
+    letter-spacing: 8px;
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+    75% { transform: translateX(-10px); }
+    100% { transform: translateX(0); }
+  }
+</style>
+</head>
+
+<body>
+<script>
+  if (localStorage.getItem("love_access") !== "granted") {
+    window.location.href = "index.html";
+  }
+</script>
+
+<h1>Gift Quiz</h1>
+
+<div class="quiz-box">
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+
+  <div class="gift-reveal" id="giftReveal">
+    <img id="giftImage">
+    <p id="giftText"></p>
+  </div>
+</div>
+
+<button class="back-btn" id="endBtn" onclick="goBack()">Question →</button>
+
+<!-- FAIL OVERLAY -->
+<div class="fail-screen" id="failScreen">FAIL</div>
+
+<!-- FAIL SOUND -->
+<audio id="failSound">
+  <source src="fail.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+window.addEventListener("load", () => {
+  document.body.classList.add("loaded");
+  loadQuestion();
+});
+
+const quiz = [
+  {
+    question: "What was the first gift we ever gave each other?",
+    answers: ["A necklace", "100 reasons why I love you", "A teddy bear", "Flowers"],
+    correct: 1,
+    image: "gift1.jpeg",
+    text: "Our first gift very simple, but full of meaning."
+  },
+  {
+    question: "Which gift made us laugh the most?",
+    answers: ["A funny card", "Matching socks", "A Hello Kitty toy"],
+    correct: 2,
+    image: "gift2.jpeg",
+    text: "This one made us laugh way more than expected."
+  },
+  {
+    question: "Which gift was given on a special date?",
+    answers: ["Paintings", "A Letter", "A Hello Kitty toy", "Spider Man draws", "All of the above"],
+    correct: 4,
+    image: "gift5.jpeg",
+    text: "A gift tied to one of our most special days together."
+  },
+  {
+    question: "Wat´s my favorite mobile game?",
+    answers: ["Free Fire", "Clash Royale", "Among Us"],
+    correct: 1,
+    image: "gift3.jpeg",
+    text: "Your professional gamer of Clash Royale, of course."
+  },
+  {
+    question: "What was the gift I most wanted to receive?",
+    answers: ["Clash Royale Letter", "Sex", "Juice WRLD Lyrics "],
+    correct: 2,
+    image: "gift4.jpeg",
+    text: "I love all the gifts, but this one was definitely the most desired."
+  }
+];
+
+let current = 0;
+
+function loadQuestion() {
+  const q = quiz[current];
+  document.getElementById("question").textContent = q.question;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = () => checkAnswer(index);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(index) {
+  const q = quiz[current];
+  if (index === q.correct) {
+    showGift(q);
+  } else {
+    showFail();
+  }
+}
+
+function showFail() {
+  const failScreen = document.getElementById("failScreen");
+  const failSound = document.getElementById("failSound");
+
+  failScreen.style.display = "flex";
+  failSound.currentTime = 0;
+  failSound.play();
+
+  setTimeout(() => {
+    failScreen.style.display = "none";
+    loadQuestion();
+  }, 1500);
+}
+
+function showGift(q) {
+  const reveal = document.getElementById("giftReveal");
+  document.getElementById("giftImage").src = q.image;
+  document.getElementById("giftText").textContent = q.text;
+
+  reveal.style.display = "block";
+  document.getElementById("answers").style.display = "none";
+
+  setTimeout(() => {
+    reveal.style.display = "none";
+    document.getElementById("answers").style.display = "block";
+    nextQuestion();
+  }, 2500);
+}
+
+function nextQuestion() {
+  current++;
+  if (current < quiz.length) {
+    loadQuestion();
+  } else {
+    endQuiz();
+  }
+}
+
+function endQuiz() {
+  document.querySelector(".quiz-box").innerHTML = `
+    <h2>You know our story perfectly 💕</h2>
+    <p style="font-style: italic; margin-top: 20px;">
+      Every gift was just another way of saying how much we care.
+    </p>
+  `;
+
+  document.getElementById("endBtn").style.display = "block"; // 👈 aparece aqui
+}
+
+function goBack() {
+  window.location.href = "valentine.html";
+}
+</script>
+
+</body>
+</html>
